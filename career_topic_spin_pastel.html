@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Career Topic Spin</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--cream:#fff7df;--lav:#d9c9f2;--lav2:#a88fc8;--pink:#f6cbd8;--mint:#c9eadc;--ink:#51466b}
+body{min-height:100vh;width:100%;overflow-x:hidden;font-family:Arial,Helvetica,sans-serif;background:radial-gradient(circle at center,#f8eaf2 0%,#e7dcf4 52%,#d2e9e4 100%);color:var(--ink)}
+.game{min-height:100vh;width:100%;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;padding:2vh 4vw;gap:1.5vh}
+.lights{width:100%;display:flex;justify-content:space-around;align-items:center;flex-shrink:0}
+.light{width:14px;height:14px;border-radius:50%;background:#fff1a8;box-shadow:0 0 15px #fff1a8;animation:blink 1s infinite alternate}
+.light:nth-child(2){animation-delay:.2s}.light:nth-child(3){animation-delay:.4s}.light:nth-child(4){animation-delay:.6s}.light:nth-child(5){animation-delay:.8s}.light:nth-child(6){animation-delay:1s}.light:nth-child(7){animation-delay:1.2s}.light:nth-child(8){animation-delay:1.4s}
+@keyframes blink{from{opacity:.3;transform:scale(.8)}to{opacity:1;transform:scale(1.2)}}
+.randomizer{width:min(1100px,92vw);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1}
+.topic-label{font-size:clamp(20px,2.5vw,34px);font-weight:bold;color:#8b719f;margin-bottom:2vh;letter-spacing:3px;text-shadow:0 0 15px white}
+.machine{width:100%;padding:clamp(16px,2.5vw,32px);background:linear-gradient(145deg,#f8d9a8,#e6a9bd,#d8c7ee);border:clamp(5px,.7vw,9px) solid #fff5dc;border-radius:30px;box-shadow:0 0 28px #85689d33,inset 0 0 18px #ffffffa6}
+.slot-window{width:100%;min-height:clamp(145px,22vh,240px);background:linear-gradient(135deg,#fff9e9,#f7edf8);border:7px solid #bba7d5;border-radius:20px;display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:14px;padding:16px;overflow:hidden;box-shadow:inset 0 0 22px #82699d1f,0 0 15px #ffffffb3}
+.topic-card{min-width:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px 14px;border-radius:15px;background:linear-gradient(145deg,#fce1e9,#f8e9d4);border:3px solid #e7b8c9;box-shadow:inset 0 0 12px #ffffffcc}
+.topic-card:nth-child(2){background:linear-gradient(145deg,#dcefe8,#e5e5f7);border-color:#b5d9ce}
+.topic{color:#665579;font-size:clamp(21px,3.1vw,46px);font-weight:900;text-align:center;line-height:1.12;overflow-wrap:anywhere;text-shadow:0 1px white}
+.topic.spinning{animation:slotShake .1s infinite}
+@keyframes slotShake{0%{transform:translateY(-4px)}50%{transform:translateY(4px)}100%{transform:translateY(-4px)}}
+.spin-button{margin-top:2.5vh;padding:16px 52px;font-size:clamp(21px,2vw,30px);font-weight:900;border:3px solid #fff8e7;border-radius:50px;cursor:pointer;color:#665579;background:linear-gradient(135deg,#fff2b9,#f7cbd9);box-shadow:0 7px 0 #c99eb4,0 0 22px #ffffffbf;transition:.15s}
+.spin-button:hover{transform:translateY(-3px);box-shadow:0 10px 0 #c99eb4,0 0 30px #ffffffe6}
+.spin-button:active{transform:translateY(5px);box-shadow:0 2px 0 #c99eb4}
+.spin-button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.counter{margin-top:1.5vh;font-size:clamp(14px,1.3vw,20px);color:#648f80;font-weight:bold}
+.timers{width:min(1200px,90vw);display:grid;grid-template-columns:1fr 1fr;gap:3vw;flex-shrink:0;margin-top:1vh}
+.timer-card{background:#fff9ebdf;border:5px solid #d7b6c8;border-radius:25px;padding:clamp(16px,2vw,28px);text-align:center;box-shadow:0 0 20px #705b881f,inset 0 0 15px #ffffffcc}
+.timer-card:nth-child(2){border-color:#acd4c5}
+.timer-label{font-size:clamp(18px,2vw,28px);font-weight:bold;color:#8b719f;margin-bottom:1vh;letter-spacing:2px}
+.timer{font-size:clamp(58px,8vw,120px);line-height:1;font-weight:900;color:#78658f;letter-spacing:4px;text-shadow:0 0 10px white}
+.timer.active{animation:timerPulse 1s infinite}
+@keyframes timerPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.timer.finished{animation:timerFinished .5s infinite alternate}
+@keyframes timerFinished{from{transform:scale(1);opacity:1}to{transform:scale(1.08);opacity:.5}}
+.controls{display:flex;gap:15px;justify-content:center;flex-wrap:wrap;margin-top:1vh}
+.control-button{padding:10px 25px;font-size:16px;font-weight:bold;border:2px solid #a991c2;border-radius:30px;background:#fff9eb8c;color:#76638f;cursor:pointer;transition:.2s}
+.control-button:hover{background:#fff4d9;color:#665579}
+.control-button:disabled{opacity:.45;cursor:not-allowed}
+#newRound{display:none}
+.confetti{position:fixed;width:10px;height:10px;top:-20px;animation:fall linear forwards;z-index:100}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+.flash{animation:screenFlash .4s ease-in-out 3}
+@keyframes screenFlash{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35)}}
+@media(max-width:700px){.game{min-height:100vh;padding:15px;justify-content:flex-start;gap:18px}.randomizer{flex:none;width:96vw}.slot-window{grid-template-columns:1fr;gap:10px}.topic-card{min-height:95px}.topic{font-size:clamp(24px,7vw,38px)}.timers{width:95vw;grid-template-columns:1fr}.timer{font-size:70px}.spin-button{margin-top:18px}}
+</style>
+</head>
+<body>
+<div class="game" id="game">
+  <div class="lights" aria-hidden="true">
+    <div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div>
+    <div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div>
+  </div>
+  <div class="randomizer">
+    <div class="topic-label">⭐ CAREER TOPICS ⭐</div>
+    <div class="machine"><div class="slot-window">
+      <div class="topic-card"><div class="topic" id="topic1">READY?</div></div>
+      <div class="topic-card"><div class="topic" id="topic2">READY?</div></div>
+    </div></div>
+    <button class="spin-button" id="spinButton" onclick="spin()">🎰 SPIN!</button>
+    <div class="counter" id="counter">Topics Used: 0 / 15</div>
+  </div>
+  <div class="timers">
+    <div class="timer-card"><div class="timer-label">⏱️ CHALLENGE</div><div class="timer" id="timer1">00:30</div></div>
+    <div class="timer-card"><div class="timer-label">⏱️ DISCUSSION</div><div class="timer" id="timer2">01:00</div></div>
+  </div>
+  <div class="controls">
+    <button class="control-button" id="skipButton"
+            onclick="skipChallengeTimer()"
+            disabled>
+      ⏭ SKIP 30 SECONDS
+    </button>
+    <button class="control-button" onclick="resetTimers()">🔄 RESET TIMERS</button>
+    <button class="control-button" onclick="testSound()">🔊 TEST SOUND</button>
+    <button class="control-button" id="newRound" onclick="newRound()">🎯 NEW ROUND</button>
+  </div>
+</div>
+<script>
+const topics=[
+ "Doctors","Teachers","Software developers","Accountants (or auditors)",
+ "Graphic designers","Farmers","Logistics drivers","Journalists (or writers)",
+ "Customer service agents","Translators","Retail sales associates",
+ "HR specialists","Civil engineers","Bank tellers","Lawyers (or legal advisors)"
+];
+let usedTopics=[],spinning=false;
+let timer1Seconds=30,timer2Seconds=60,timer1Interval=null,timer2Interval=null,audioContext=null;
+
+function skipChallengeTimer() {
+    if (timer1Interval === null) return;
+
+    clearInterval(timer1Interval);
+    timer1Interval = null;
+
+    timer1Seconds = 0;
+
+    const challenge = document.getElementById("timer1");
+    challenge.textContent = "SKIPPED";
+    challenge.classList.remove("active", "finished");
+
+    document.getElementById("skipButton").disabled = true;
+
+    startTimer2();
+}
+function initializeAudio(){
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC){alert("Your browser does not support Web Audio.");return false}
+ if(!audioContext)audioContext=new AC();
+ if(audioContext.state==="suspended")audioContext.resume();
+ return true;
+}
+function beep(){
+ if(!initializeAudio())return;
+ const osc=audioContext.createOscillator(),gain=audioContext.createGain();
+ osc.connect(gain);gain.connect(audioContext.destination);osc.type="square";
+ osc.frequency.setValueAtTime(1200,audioContext.currentTime);
+ gain.gain.setValueAtTime(.8,audioContext.currentTime);
+ gain.gain.setValueAtTime(.8,audioContext.currentTime+.3);
+ gain.gain.exponentialRampToValueAtTime(.01,audioContext.currentTime+.65);
+ osc.start();osc.stop(audioContext.currentTime+.65);
+}
+function timerBeep(){beep();setTimeout(beep,700);setTimeout(beep,1400)}
+function testSound(){initializeAudio();beep();setTimeout(beep,700);setTimeout(beep,1400)}
+function formatTime(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+
+function resetTimers(){
+ clearInterval(timer1Interval);clearInterval(timer2Interval);
+ timer1Interval=timer2Interval=null;timer1Seconds=30;timer2Seconds=60;
+ const a=document.getElementById("timer1"),b=document.getElementById("timer2");
+ a.textContent="00:30";b.textContent="01:00";
+ a.classList.remove("active","finished");b.classList.remove("active","finished");
+ document.getElementById("skipButton").disabled=true;
+}
+function startTimers(){
+ resetTimers();const el=document.getElementById("timer1");el.classList.add("active");
+ document.getElementById("skipButton").disabled=false;
+ timer1Interval=setInterval(()=>{
+  timer1Seconds--;el.textContent=formatTime(timer1Seconds);
+  if(timer1Seconds<=0){
+   clearInterval(timer1Interval);timer1Interval=null;el.classList.remove("active");el.classList.add("finished");
+   document.getElementById("skipButton").disabled=true;
+   document.getElementById("game").classList.add("flash");
+   setTimeout(()=>document.getElementById("game").classList.remove("flash"),1200);
+   timerBeep();setTimeout(()=>{el.classList.remove("finished");startTimer2()},2100);
+  }
+ },1000);
+}
+function startTimer2(){
+ const el=document.getElementById("timer2");el.classList.add("active");
+ timer2Interval=setInterval(()=>{
+  timer2Seconds--;el.textContent=formatTime(timer2Seconds);
+  if(timer2Seconds<=0){
+   clearInterval(timer2Interval);timer2Interval=null;el.classList.remove("active");el.classList.add("finished");
+   document.getElementById("game").classList.add("flash");
+   setTimeout(()=>document.getElementById("game").classList.remove("flash"),1200);timerBeep();
+  }
+ },1000);
+}
+function availableTopics(){return topics.map((name,index)=>({name,index})).filter(t=>!usedTopics.includes(t.index))}
+function shuffle(list){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function spin(){
+ initializeAudio();if(spinning)return;
+ if(usedTopics.length===topics.length)newRound();
+ spinning=true;
+ const button=document.getElementById("spinButton"),one=document.getElementById("topic1"),two=document.getElementById("topic2");
+ button.disabled=true;one.classList.add("spinning");two.classList.add("spinning");
+ let cycles=0;
+ const interval=setInterval(()=>{
+  const preview=shuffle(availableTopics());
+  one.textContent=preview[0]?.name||"—";two.textContent=preview[1]?.name||"—";
+  if(++cycles>=25){clearInterval(interval);finishSpin()}
+ },80);
+}
+function finishSpin(){
+ const one=document.getElementById("topic1"),two=document.getElementById("topic2"),button=document.getElementById("spinButton");
+ const chosen=shuffle(availableTopics()).slice(0,2);
+ chosen.forEach(t=>usedTopics.push(t.index));
+ one.textContent=chosen[0]?.name||"ROUND COMPLETE";
+ two.textContent=chosen[1]?.name||(chosen.length===1?"✨ FINAL TOPIC ✨":"🎉 All topics used!");
+ one.classList.remove("spinning");two.classList.remove("spinning");button.disabled=false;
+ document.getElementById("counter").textContent="Topics Used: "+usedTopics.length+" / "+topics.length;
+ [one,two].forEach(el=>el.animate([{transform:"scale(1)"},{transform:"scale(1.12)"},{transform:"scale(1)"}],{duration:500,iterations:2}));
+ createConfetti();spinning=false;resetTimers();setTimeout(startTimers,500);
+ if(usedTopics.length>=topics.length){document.getElementById("newRound").style.display="inline-block";button.disabled=true}
+}
+function newRound(){
+ usedTopics=[];spinning=false;resetTimers();
+ document.getElementById("topic1").textContent="READY?";
+ document.getElementById("topic2").textContent="READY?";
+ document.getElementById("counter").textContent="Topics Used: 0 / "+topics.length;
+ document.getElementById("newRound").style.display="none";
+ document.getElementById("spinButton").disabled=false;
+}
+function createConfetti(){
+ const symbols=["⭐","✨","🎉","🎊","💫"];
+ for(let i=0;i<35;i++){
+  const el=document.createElement("div");el.className="confetti";
+  el.textContent=symbols[Math.floor(Math.random()*symbols.length)];
+  el.style.left=Math.random()*100+"vw";el.style.fontSize=(15+Math.random()*20)+"px";
+  el.style.animationDuration=(2+Math.random()*3)+"s";document.body.appendChild(el);
+  setTimeout(()=>el.remove(),5000);
+ }
+}
+document.addEventListener("keydown",event=>{
+ if(event.code==="Space"&&!["BUTTON","INPUT","TEXTAREA"].includes(document.activeElement.tagName)){event.preventDefault();spin()}
+});
+</script>
+</body>
+</html>
